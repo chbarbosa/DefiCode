@@ -90,4 +90,64 @@ public class ExpressionServiceTest {
         assertThrows(ArithmeticException.class,
             () -> expressionService.evaluate("5/0"));
     }
+
+    @Test
+    void shouldEvaluateMultiDigitAddition(){
+        // Arrange
+        ExpressionService expressionService = new  ExpressionService();
+
+        // Act
+        BigDecimal result = expressionService.evaluate("123+456");
+
+        // Assert
+        assertThat(result).isEqualByComparingTo(new BigDecimal(579));
+    }
+
+    @Test
+    void shouldEvaluateDecimalMultiplication(){
+        // Arrange
+        ExpressionService expressionService = new  ExpressionService();
+
+        // Act
+        BigDecimal result = expressionService.evaluate("2.8*3");
+
+        // Assert
+        assertThat(result).isEqualByComparingTo(new BigDecimal("8.4"));
+    }
+
+    @Test
+    void shouldEvaluateDecimalAddition(){
+        // Arrange
+        ExpressionService expressionService = new  ExpressionService();
+
+        // Act
+        BigDecimal result = expressionService.evaluate("4.5555+1");
+
+        // Assert
+        assertThat(result).isEqualByComparingTo(new BigDecimal("5.5555"));
+    }
+
+    @Test
+    void shouldEvaluateExpressionWithSpaces(){
+        // Arrange
+        ExpressionService expressionService = new  ExpressionService();
+
+        // Act
+        BigDecimal result = expressionService.evaluate("12 + 34");
+
+        // Assert
+        assertThat(result).isEqualByComparingTo(new BigDecimal(46));
+    }
+
+    @Test
+    void shouldPreserveExactDivisionPrecision(){
+        // Arrange
+        ExpressionService expressionService = new  ExpressionService();
+
+        // Act
+        BigDecimal result = expressionService.evaluate("1/16");
+
+        // Assert
+        assertThat(result).isEqualByComparingTo(new BigDecimal("0.0625"));
+    }
 }
