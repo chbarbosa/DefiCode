@@ -20,6 +20,8 @@ public class ExpressionService {
 
     public BigDecimal evaluate(String expression) {
 
+        validateExpression(expression);
+
         Operator op = getOperator(expression);
 
         BigDecimal num1 = new BigDecimal(expression.substring(0, op.index).trim());
@@ -33,6 +35,13 @@ public class ExpressionService {
             case '/' -> doDivision(num1, num2);
             default -> throw new IllegalArgumentException("Opérateur invalide: " + op);
         };
+    }
+
+    private void validateExpression(String expression) {
+        if (expression == null 
+            || "".equals(expression)) {
+            throw new IllegalArgumentException();
+        }
     }
 
     private BigDecimal doDivision(BigDecimal num1, BigDecimal num2) {

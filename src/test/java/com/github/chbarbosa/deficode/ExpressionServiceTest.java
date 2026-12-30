@@ -160,6 +160,76 @@ public class ExpressionServiceTest {
     @Test
     void shouldEvaluateNegativeDecimal(){
         performTest("-2.8*3", new BigDecimal("-8.4"));
+    }    
+    
+    @Test
+    void shouldRejectNullExpression(){
+        // Arrange
+        ExpressionService expressionService = new  ExpressionService();
+
+        // Act
+        assertThrows(IllegalArgumentException.class,
+            () -> expressionService.evaluate(null));
+    }  
+    
+    @Test
+    void shouldRejectEmptyExpression(){
+        // Arrange
+        ExpressionService expressionService = new  ExpressionService();
+
+        // Act
+        assertThrows(IllegalArgumentException.class,
+            () -> expressionService.evaluate(""));
+    }  
+
+    @Test
+    void shouldRejectExpressionWithSpaces(){
+        // Arrange
+        ExpressionService expressionService = new  ExpressionService();
+
+        // Act
+        assertThrows(IllegalArgumentException.class,
+            () -> expressionService.evaluate("  "));
+    } 
+    
+    @Test
+    void shouldRejectIncompleteExpression(){
+        // Arrange
+        ExpressionService expressionService = new  ExpressionService();
+
+        // Act
+        assertThrows(IllegalArgumentException.class,
+            () -> expressionService.evaluate("5+"));
+    }  
+    
+    @Test
+    void shouldRejectIncompleteExpression2(){
+        // Arrange
+        ExpressionService expressionService = new  ExpressionService();
+
+        // Act
+        assertThrows(IllegalArgumentException.class,
+            () -> expressionService.evaluate("1 5+3"));
+    } 
+    
+    @Test
+    void shouldRejectInvalidCharacters(){
+        // Arrange
+        ExpressionService expressionService = new  ExpressionService();
+
+        // Act
+        assertThrows(IllegalArgumentException.class,
+            () -> expressionService.evaluate("abc+2"));
+    }  
+    
+    @Test
+    void shouldRejectUnsupportedOperator(){
+        // Arrange
+        ExpressionService expressionService = new  ExpressionService();
+
+        // Act
+        assertThrows(IllegalArgumentException.class,
+            () -> expressionService.evaluate("5%0"));
     }
 
     private void performTest(String expression, BigDecimal expectDecimal) {
