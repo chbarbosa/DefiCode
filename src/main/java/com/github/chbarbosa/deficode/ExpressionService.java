@@ -2,7 +2,7 @@ package com.github.chbarbosa.deficode;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.Set;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 
@@ -12,8 +12,11 @@ public class ExpressionService {
     private static final int ESCALE_LIMIT = 3;
 
     private record Operator(Character value, int index) {};
+    
+    private static final Character MINUS = '-';
 
-    private static final Set<Character> VALID_OPERATORS = Set.of('+', '-', '*', '/');
+    private static final List<Character> VALID_OPERATORS = List.of('+', '*', '/', MINUS);
+
 
     public BigDecimal evaluate(String expression) {
 
@@ -45,11 +48,46 @@ public class ExpressionService {
 
     private Operator getOperator(String expression) {
         for (Character value : VALID_OPERATORS) {
+            if (value.equals(MINUS)) {
+                if (expression.indexOf(MINUS, 1) == -1) {
+                    // S'il n'y a pas de seconde minus.
+                    continue;
+                }
+                return treatMinusOperator(expression);
+            }
             int idx = expression.indexOf(value);
+            //System.out.println("xp: " + expression + "  operator: " + value + "index" + idx);
             if (idx >= 0) {
                 return new Operator(value, idx);
             }
         }
         throw new IllegalArgumentException("Opérateur non trouvé");
+    }
+
+    private Operator treatMinusOperator(String expression) {
+        int secondMinus = expression.indexOf(MINUS, 1);
+        
+        int l = secondMinus - 1;
+        while (l >= 0 && Character.isWhitespace(expression.charAt(l))) {
+            l--;
+        }
+        if ((l >= 0 && VALID_OPERATORS.contains(expression.charAt(l)))) {
+            return new Operator(expression.charAt(l), l);
+        }
+        if ((l >= 0 && Character.isDigit(expression.charAt(l)))) {
+            return new Operator(MINUS, secondMinus);
+        }
+
+        int r = secondMinus + 1;
+        while (r < expression.length() && Character.isWhitespace(expression.charAt(r))) {
+            r++;
+        }
+        if (r < expression.length() && MINUS.equals(expression.charAt(r))) {
+            r++;
+        }
+        if (r < expression.length() && Character.isDigit(expression.charAt(r))) {
+            return new Operator(MINUS, secondMinus);
+        }
+        throw new ArithmeticException("Soustraction invalide");
     }
 }

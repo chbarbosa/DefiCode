@@ -129,25 +129,47 @@ public class ExpressionServiceTest {
 
     @Test
     void shouldEvaluateExpressionWithSpaces(){
-        // Arrange
-        ExpressionService expressionService = new  ExpressionService();
-
-        // Act
-        BigDecimal result = expressionService.evaluate("12 + 34");
-
-        // Assert
-        assertThat(result).isEqualByComparingTo(new BigDecimal(46));
+        performTest("12 + 34", new BigDecimal(46));
     }
 
     @Test
     void shouldPreserveExactDivisionPrecision(){
+        performTest("1/16", new BigDecimal("0.0625"));
+    }
+
+    @Test
+    void shouldEvaluateNegativeFirstOperand(){
+        performTest("-5+3", new BigDecimal(-2));
+    }
+
+    @Test
+    void shouldEvaluateNegativeSecondOperand(){
+        performTest("5 * -2", new BigDecimal(-10));
+    }
+
+    @Test
+    void shouldEvaluateTwoNegativeOperands(){
+        performTest("-5*-2", new BigDecimal(10));
+    }
+
+    @Test
+    void shouldEvaluateSubtractionOfNegativeNumber(){
+        performTest("5--2", new BigDecimal(7));
+    }
+
+    @Test
+    void shouldEvaluateNegativeDecimal(){
+        performTest("-2.8*3", new BigDecimal("-8.4"));
+    }
+
+    private void performTest(String expression, BigDecimal expectDecimal) {
         // Arrange
         ExpressionService expressionService = new  ExpressionService();
 
         // Act
-        BigDecimal result = expressionService.evaluate("1/16");
+        BigDecimal result = expressionService.evaluate(expression);
 
         // Assert
-        assertThat(result).isEqualByComparingTo(new BigDecimal("0.0625"));
+        assertThat(result).isEqualByComparingTo(expectDecimal);
     }
 }
